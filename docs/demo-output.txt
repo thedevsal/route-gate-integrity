@@ -1,0 +1,35 @@
+== startup
+route gate: 4 POST routes registered, 4 declared in policy, 1 undeclared, 1 stale
+  undeclared (refused with 403): /api/debug/reset
+  stale (declared, no such route): /api/export/legacy
+route gate: FAIL
+== requests
+  200  GET health (GET is not gated): {'status': 'ok'}
+  403  owner calls the undeclared debug route: {'error': 'undeclared POST route'}
+  401  approve without a session: {'error': 'session required'}
+  403  manager changes a salary: {'error': 'role not allowed'}
+  403  manager approves without CSRF token: {'error': 'missing or wrong CSRF token'}
+  403  manager approves with ana's CSRF token: {'error': 'missing or wrong CSRF token'}
+  200  manager approves: {'approved': 'T1', 'by': 'beto'}
+== policy file deleted: the gate closes, it does not open
+route gate: 4 POST routes registered, 0 declared in policy, 4 undeclared, 0 stale
+  policy unreadable, every POST is refused: [Errno 2] No such file or directory: '<app>/route_policy.conf'
+  undeclared (refused with 403): /api/debug/reset
+  undeclared (refused with 403): /api/login
+  undeclared (refused with 403): /api/salary/change
+  undeclared (refused with 403): /api/timesheets/approve
+route gate: FAIL
+== integrity manifest
+  built: 3 files, pins {'*.py': 1, '*.conf': 1, 'static/*.html': 1}
+integrity: 3 files in manifest, 0 changed, 0 missing, 0 unexpected, 0 pin mismatches
+integrity: OK
+== after a hand hot-fix, a deleted page and a stray file
+integrity: 3 files in manifest, 1 changed, 1 missing, 1 unexpected, 2 pin mismatches
+  changed: app.py
+  missing: static/index.html
+  unexpected: tools.py
+  pins: *.py: 2 files, pinned 1
+  pins: static/*.html: 0 files, pinned 1
+integrity: FAIL
+== rebuilding the manifest without changing the pins
+  refused: *.py: 2 files, pinned 1; static/*.html: 0 files, pinned 1. If the change is intended, update the pin.

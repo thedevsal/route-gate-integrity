@@ -1,0 +1,4 @@
+[pins]
+"*.py" = 1
+"*.conf" = 1
+"static/*.html" = 1
